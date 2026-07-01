@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Codex is a single shared knowledge base.
+//   - Reads: allowed for any signed-in user.
+//   - Writes: denied to clients. Every write flows through the Admin SDK in the
+//     `/api/ingest` route, which bypasses these rules. This keeps the linking
+//     logic in one place and prevents tampering with the graph structure.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /nodes/{nodeId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /edges/{edgeId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}
